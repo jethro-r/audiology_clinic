@@ -14,6 +14,7 @@ const WhatsAppIcon = ({ className }: { className?: string }) => (
   </svg>
 );
 import { type Service } from "@/lib/data";
+import FooterShell from "@/components/FooterShell";
 
 const quickLinks = [
   { name: "About Us", href: "/about" },
@@ -24,11 +25,17 @@ const quickLinks = [
   { name: "Contact", href: "/contact" },
 ];
 
-export default function Footer({ services }: { services: Service[] }) {
+export default function Footer({
+  services,
+  festive,
+}: {
+  services: Service[];
+  festive: boolean;
+}) {
   const currentYear = new Date().getFullYear();
 
   return (
-    <footer className="bg-primary-dark text-white/80">
+    <FooterShell festive={festive} className="bg-primary-dark text-white/80">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
           {/* Clinic Info */}
@@ -182,6 +189,6 @@ export default function Footer({ services }: { services: Service[] }) {
           </Link>
         </div>
       </div>
-    </footer>
+    </FooterShell>
   );
 }

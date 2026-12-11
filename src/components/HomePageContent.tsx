@@ -12,7 +12,30 @@ import FaqAccordion from "@/components/FaqAccordion";
 import ReviewsSection from "@/components/ReviewsSection";
 import AnimateInView from "@/components/AnimateInView";
 import { Section, SectionHeader, CTASection } from "@/components/sections";
+import { Baubles, DECORATED, HollyCorners, Sparkle, SparkleScatter, Snowflake } from "@/components/christmas/decorations";
+import ChristmasDefs from "@/components/christmas/defs";
+import { christmasSeason } from "@/lib/christmas";
+import { cn } from "@/lib/utils";
 import { type Service, type FAQ } from "@/lib/data";
+
+/** Christmas-season sparkle around the heading, the cards and the button. */
+function ServicesSparkles() {
+  return (
+    <SparkleScatter>
+      <Sparkle className="left-[9%] top-[20px] h-4 w-4 opacity-70 lg:hidden" />
+      <Snowflake className="right-[11%] top-[12px] h-4 w-4 opacity-60 lg:hidden" />
+      <Snowflake className="left-[16%] top-[48px] h-3 w-3 opacity-50 lg:hidden" />
+      <Sparkle className="left-[9%] top-[104px] hidden h-5 w-5 opacity-70 lg:block" />
+      <Snowflake className="left-[15%] top-[76px] hidden h-3.5 w-3.5 opacity-70 lg:block" />
+      <Snowflake className="left-[69%] top-[88px] hidden h-6 w-6 opacity-60 lg:block" />
+      <Sparkle className="right-[6%] top-[236px] hidden h-4 w-4 opacity-60 lg:block" />
+      <Snowflake className="right-[3%] top-[178px] hidden h-4 w-4 opacity-50 lg:block" />
+      {/* Beside the button, so measured from the bottom: the number of card rows varies. */}
+      <Sparkle className="right-[27%] bottom-[104px] hidden h-4 w-4 opacity-60 lg:block" />
+      <Snowflake className="left-[25%] bottom-[92px] hidden h-3.5 w-3.5 opacity-45 lg:block" />
+    </SparkleScatter>
+  );
+}
 
 export default function HomePageContent({
   services,
@@ -21,18 +44,24 @@ export default function HomePageContent({
   services: Service[];
   faqs: FAQ[];
 }) {
+  const festive = christmasSeason();
+
   return (
     <>
-      <Hero />
+      {/* The artwork every decoration below — and the hat in the header — is placed from. */}
+      {festive && <ChristmasDefs />}
+
+      <Hero festive={festive} />
 
       {/* Services Overview */}
-      <Section variant="cream">
+      <Section variant="cream" className={cn(festive && DECORATED)}>
+        {festive && <ServicesSparkles />}
         <SectionHeader
           label="Our Services"
           title="Comprehensive Hearing Care"
           description="From diagnostic evaluations to advanced hearing solutions, we provide complete audiological care to help you hear your best."
         />
-        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+        <div className={cn("grid sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6", festive && "relative")}>
           {services.map((service, index) => (
             <ServiceCard
               key={service.id}
@@ -43,6 +72,7 @@ export default function HomePageContent({
               index={index}
             />
           ))}
+          {festive && <HollyCorners bottomLeft />}
         </div>
 
         <AnimateInView className="text-center mt-10">
@@ -56,7 +86,11 @@ export default function HomePageContent({
       </Section>
 
       {/* My Promise Section */}
-      <Section variant="primary" className="border-y border-white/10">
+      <Section
+        variant="primary"
+        className={cn("border-y border-white/10", festive && DECORATED)}
+      >
+        {festive && <Baubles />}
         <SectionHeader
           title="Our Promise"
           variant="dark"
@@ -99,7 +133,7 @@ export default function HomePageContent({
       </Section>
 
       {/* Reviews Section */}
-      <ReviewsSection />
+      <ReviewsSection festive={festive} />
 
       {/* FAQ Section */}
       <Section variant="white" containerClassName="max-w-3xl">

@@ -1,7 +1,24 @@
 import { Star, ArrowUpRight, Quote } from "lucide-react";
 import { Section, SectionHeader } from "@/components/sections";
 import AnimateInView from "@/components/AnimateInView";
+import { DECORATED, HollyCorners, Sparkle, SparkleScatter, Snowflake } from "@/components/christmas/decorations";
+import { cn } from "@/lib/utils";
 import { reviews, googleReviewsUrl } from "@/lib/reviewsData";
+
+/** Christmas-season sparkle beside the heading and the cards. */
+function Sparkles() {
+  return (
+    <SparkleScatter>
+      <Sparkle className="right-[12%] top-[22px] h-4 w-4 opacity-70 lg:hidden" />
+      <Snowflake className="left-[13%] top-[12px] h-4 w-4 opacity-60 lg:hidden" />
+      <Sparkle className="left-[10%] top-[92px] hidden h-4 w-4 opacity-70 lg:block" />
+      <Snowflake className="left-[69%] top-[78px] hidden h-7 w-7 opacity-60 lg:block" />
+      <Snowflake className="left-[77%] top-[118px] hidden h-3.5 w-3.5 opacity-50 lg:block" />
+      <Sparkle className="right-[4%] top-[176px] hidden h-4 w-4 opacity-60 lg:block" />
+      <Snowflake className="left-[3%] top-[70px] hidden h-3.5 w-3.5 opacity-50 lg:block" />
+    </SparkleScatter>
+  );
+}
 
 /**
  * Homepage Google reviews section. Content comes from `src/lib/reviewsData.ts`
@@ -35,15 +52,17 @@ function initials(name: string) {
   return parts.map((p) => p[0]).join("").toUpperCase();
 }
 
-export default function ReviewsSection() {
+export default function ReviewsSection({ festive }: { festive: boolean }) {
   return (
-    <Section variant="cream" id="reviews">
+    <Section variant="cream" id="reviews" className={cn(festive && DECORATED)}>
+      {festive && <Sparkles />}
       <SectionHeader
         label="Testimonials"
         title="What Our Patients Say"
         description="Real reviews from our patients on Google."
       />
-      <div className="grid gap-4 sm:gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      <div className={cn("grid gap-4 sm:gap-6 sm:grid-cols-2 lg:grid-cols-3", festive && "relative")}>
+        {festive && <HollyCorners />}
         {reviews.map((review, index) => (
           <AnimateInView
             key={review.author + review.date}

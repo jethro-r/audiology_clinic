@@ -2,10 +2,28 @@ import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight } from "lucide-react";
 import Button from "./Button";
+import { DECORATED, Garland, Snow } from "@/components/christmas/decorations";
+import { cn } from "@/lib/utils";
 
-export default function Hero() {
+export default function Hero({ festive }: { festive: boolean }) {
   return (
-    <section className="relative bg-primary pt-6 pb-12 sm:pt-8 sm:pb-16 lg:pt-12 lg:pb-24">
+    <section
+      className={cn(
+        "bg-primary pt-6 pb-12 sm:pt-8 sm:pb-16 lg:pt-12 lg:pb-24",
+        festive ? DECORATED : "relative",
+      )}
+    >
+      {festive && (
+        <>
+          <Snow />
+          {/* From lg up the sprig hugs the section's corner, over the photo's
+              corner. Below that the layout stacks and the heading owns that
+              corner, so the sprig rides the photo's corner instead. */}
+          <Garland corner="tr" className="z-10 hidden w-[230px] lg:block xl:w-[260px] 2xl:w-[290px]" />
+          {/* Below lg the photo fills this corner, so the sprig waits for the two-column layout. */}
+          <Garland corner="bl" className="hidden w-[150px] translate-y-2 xl:w-[200px] lg:block" />
+        </>
+      )}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid lg:grid-cols-2 gap-8 lg:gap-12 items-center">
           {/* Content */}
@@ -41,6 +59,10 @@ export default function Hero() {
                 priority
               />
             </div>
+            {festive && (
+              // Nudged 16px out and 24px up from the photo's corner.
+              <Garland corner="tr" className="z-10 w-[120px] translate-x-4 -translate-y-6 sm:w-[180px] lg:hidden" />
+            )}
           </div>
         </div>
       </div>
