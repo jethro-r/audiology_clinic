@@ -6,6 +6,8 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { Menu, X, Phone } from "lucide-react";
 import Button from "./Button";
+import { SantaHat } from "@/components/christmas/decorations";
+import { useChristmasTheme } from "@/hooks/useChristmasTheme";
 
 const navigation = [
   { name: "Home", href: "/" },
@@ -24,7 +26,8 @@ const LOGO_WIDTH = 180; // Logo + text
 const GAP_SPACE = 32; // Gaps between items
 const MIN_CONTAINER_WIDTH = 320; // Minimum breakpoint (mobile)
 
-export default function Header() {
+/** `festive` is the server's verdict on the season (see `src/lib/christmas.ts`). */
+export default function Header({ festive }: { festive: boolean }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const [visibleCount, setVisibleCount] = useState(navigation.length);
@@ -34,6 +37,7 @@ export default function Header() {
   const logoRef = useRef<HTMLAnchorElement>(null);
   const buttonRef = useRef<HTMLAnchorElement>(null);
   const router = useRouter();
+  const themed = useChristmasTheme(festive);
 
   const prefetchPage = useCallback((href: string) => {
     router.prefetch(href);
@@ -110,14 +114,23 @@ export default function Header() {
         <div ref={containerRef} className="flex items-center justify-between h-16">
           {/* Logo */}
           <Link ref={logoRef} href="/" className="flex items-center gap-2 sm:gap-3 min-w-0">
-            <Image
-              src="/frontend/icon.png"
-              alt="Veritas Hearing"
-              width={40}
-              height={40}
-              className="h-8 sm:h-10 w-auto flex-shrink-0"
-              priority
-            />
+            <span className="relative flex-shrink-0">
+              <Image
+                src="/frontend/icon.png"
+                alt="Veritas Hearing"
+                width={40}
+                height={40}
+                className="h-8 sm:h-10 w-auto"
+                priority
+              />
+              {themed && (
+                // The hat is a piece of the homepage's artwork (ChristmasDefs),
+                // turned 45° to the left and seated on the corner of the "V": it
+                // pivots on the middle of its fur band (41%, 72% of the box),
+                // which rests across the tip so the hat overlaps the logo.
+                <SantaHat className="absolute left-[-6px] top-[-8px] h-4 w-[22px] -rotate-45 origin-[41%_72%] sm:left-[-7px] sm:top-[-6px] sm:h-[21px] sm:w-[28px]" />
+              )}
+            </span>
             <div className="flex flex-col min-w-0">
               <span className="text-base sm:text-xl font-bold text-foreground truncate">
                 Veritas Hearing

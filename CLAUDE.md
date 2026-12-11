@@ -17,6 +17,7 @@ Veritas Hearing marketing website for an independent audiology clinic in Hamilto
 - Hearing aids page with lightbox (yet-another-react-lightbox)
 - Image optimization pipeline (WebP preferred, images in `public/frontend/`)
 - Consent-gated third-party tracking (GA4 + Meta Pixel) via `ConsentProvider`
+- Seasonal Christmas theme on the homepage (1 Nov – 25 Dec every year; decoration only)
 
 ## Environments
 
@@ -102,6 +103,24 @@ GA4 (Google Analytics 4) and Meta Pixel are gated behind visitor consent. Nothin
 - `GaPageView` and `MetaPageView` (also client components) skip their first render to avoid double-counting the initial page view fired by the inline init.
 - Vercel Analytics + Speed Insights remain in the root layout **ungated** — they are first-party and privacy-friendly.
 - Env vars: `NEXT_PUBLIC_GA_MEASUREMENT_ID` (GA4), `NEXT_PUBLIC_META_PIXEL_ID` (Meta Pixel). If unset, the corresponding scripts and trackers are skipped.
+
+### Seasonal Theming — `src/lib/christmas.ts`
+
+From **1 Nov to 25 Dec (inclusive) every year, New Zealand time**, the homepage wears a light Christmas design. It is decoration only — no copy, layout or data changes — and **homepage-only**: no other page renders anything festive, and out of season neither does the homepage.
+
+**How it is wired**
+
+- `christmasSeason()` decides the season on the server, once per render. The `(site)` layout passes the result down as `festive`, and `HomePageContent` does the same for `Hero` and `ReviewsSection`. Client components take it as a prop and never consult the clock themselves, so a page's HTML and its hydrated state agree.
+- The header and footer are shared by every page, so they combine `festive` with "is this the homepage?" in `useChristmasTheme` (`src/hooks/`). That is also why the footer's element is a client component, `FooterShell`, which `Footer` fills with server-rendered content.
+- The artwork is inline SVG authored in `src/components/christmas/` — nothing licensed or downloaded. `HomePageContent` mounts it once (`ChristmasDefs`), so only the homepage's HTML carries it and no browser bundle does. The pieces in `decorations.tsx` place it; each piece's box is declared once, in `artwork.ts`, and read by both its symbol and its instances (a `<use>` begins at the origin of its coordinate system, so mismatched boxes draw offset).
+- A box that holds decorations takes `DECORATED` from `decorations.tsx`; its `isolate` is what keeps a `-z-10` layer in front of the box's own background.
+
+**Caching and the override**
+
+- The homepage is cached and refreshed at most hourly, so the switch-over lands within the hour on either side of 1 Nov and 26 Dec.
+- `CHRISTMAS_THEME=on|off` overrides the calendar (previewing out of season, or taking it down early). It is read when a page is rendered — for a cached page that is **build time** — so set it and redeploy; setting it only at runtime changes nothing.
+
+**Retiring it**: delete `src/lib/christmas.ts`, `src/hooks/useChristmasTheme.ts`, `src/components/FooterShell.tsx` and the theme's three files in `src/components/christmas/` (`artwork.ts`, `decorations.tsx`, `defs.tsx`); move the footer's element back from `FooterShell` into `Footer`; then remove the `festive` props and `festive &&` branches from the layout, header, footer, `Hero`, `HomePageContent` and `ReviewsSection`, and this section.
 
 ## API Routes
 
