@@ -58,8 +58,8 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  // GA4 + Meta Pixel scripts are loaded conditionally by ConsentProvider
-  // (mounted in the (site) layout) based on the visitor's cookie choice.
+  // Nothing third-party is loaded here. Anything consent-gated is mounted by
+  // ConsentProvider (in the (site) layout) once the visitor accepts.
   // Vercel Analytics + Speed Insights remain here as first-party,
   // non-ad tracking that doesn't require consent.
   return (

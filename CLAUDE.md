@@ -16,7 +16,7 @@ Veritas Hearing marketing website for an independent audiology clinic in Hamilto
 - Navigation progress bar for client-side transitions
 - Hearing aids page with lightbox (yet-another-react-lightbox)
 - Image optimization pipeline (WebP preferred, images in `public/frontend/`)
-- Consent-gated third-party tracking (GA4 + Meta Pixel) via `ConsentProvider`
+- Cookie consent banner via `ConsentProvider` (no third-party tracking is hard-coded)
 - Seasonal Christmas theme on the homepage (1 Nov – 25 Dec every year; decoration only)
 
 ## Environments
@@ -94,15 +94,14 @@ All site images live in `public/frontend/`. WebP format preferred. Brand logos a
 
 ### Tracking & Consent — `src/components/ConsentProvider.tsx`
 
-GA4 (Google Analytics 4) and Meta Pixel are gated behind visitor consent. Nothing third-party loads until the visitor accepts.
+The site runs no third-party tracking of its own: the hard-coded GA4 and Meta Pixel scripts were removed, and nothing is mounted in their place yet.
 
 - `ConsentProvider` is a client component mounted in `src/app/(site)/layout.tsx`. It reads `veritas-cookie-consent` from `localStorage` on mount and renders the cookie banner when no choice has been recorded.
-- **Accept** → writes `"accepted"`, mounts the GA4 + Meta Pixel `<Script>` tags (via `next/script`) and `GaPageView` / `MetaPageView`. The scripts' inline init fires the initial page view automatically.
-- **Decline** → writes `"declined"`. No third-party scripts load, no events fire, no requests are made to Google or Meta.
+- **Accept** → writes `"accepted"`. Nothing is mounted yet.
+- **Decline** → writes `"declined"`. No third-party scripts load, no events fire.
 - The provider lives in the `(site)` layout, so `/admin` pages are never tracked.
-- `GaPageView` and `MetaPageView` (also client components) skip their first render to avoid double-counting the initial page view fired by the inline init.
+- The booking page pushes `clinikoBookingCompleted` to the data layer once Cliniko confirms a booking.
 - Vercel Analytics + Speed Insights remain in the root layout **ungated** — they are first-party and privacy-friendly.
-- Env vars: `NEXT_PUBLIC_GA_MEASUREMENT_ID` (GA4), `NEXT_PUBLIC_META_PIXEL_ID` (Meta Pixel). If unset, the corresponding scripts and trackers are skipped.
 
 ### Seasonal Theming — `src/lib/christmas.ts`
 
