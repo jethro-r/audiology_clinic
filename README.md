@@ -19,7 +19,7 @@ Modern, professional marketing website for Veritas Hearing, an independent audio
 - 📱 **Responsive** — Mobile-first with IntersectionObserver animations
 - 🔒 **Admin Auth** — Password-protected admin panel with session management
 - 📝 **Rich Text Editing** — TipTap editor for articles and service descriptions
-- 🍪 **Cookie Consent** — cookie banner via `ConsentProvider`; no third-party tracking is hard-coded
+- 🍪 **Consent-Gated Tracking** — Google Tag Manager loads only after visitor opt-in via `ConsentProvider`
 
 ## Tech Stack
 
@@ -104,7 +104,7 @@ src/
 │   ├── sections/          # PageHero, Section, CTASection
 │   ├── admin/             # AdminLayout, AdminAuthWrapper, RichTextEditor
 │   ├── AnimateInView.tsx  # IntersectionObserver animation wrapper
-│   ├── ConsentProvider.tsx  # Cookie consent banner
+│   ├── ConsentProvider.tsx  # Cookie banner + Google Tag Manager consent gate
 │   ├── NavigationProgress.tsx
 │   ├── HearingAid*.tsx    # Hearing aids page components
 │   └── ...Content.tsx     # Client components for server-rendered pages
