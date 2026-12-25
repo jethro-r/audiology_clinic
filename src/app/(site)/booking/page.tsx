@@ -22,16 +22,6 @@ export default function BookingPage() {
         iframeRef.current.scrollIntoView();
 
         if (e.data.search("cliniko-bookings-page:confirmed") > -1) {
-          // GA4: a confirmed booking is a scheduled appointment — mark this
-          // event as a key event in GA4 to count it as a conversion. Google Ads
-          // picks it up by importing this GA4 key event (no Ads tag in code).
-          if (typeof window.gtag === "function") {
-            window.gtag("event", "schedule");
-          }
-          // Meta Pixel: fire the standard Lead event for a confirmed booking.
-          if (typeof window.fbq === "function") {
-            window.fbq("track", "Lead");
-          }
           // Keep the dataLayer push for any GTM-managed listeners.
           window.dataLayer = window.dataLayer || [];
           window.dataLayer.push({ event: "clinikoBookingCompleted" });

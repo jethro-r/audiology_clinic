@@ -14,6 +14,7 @@ Everything below is scoped to close the gap identified in the Veritas Hearing Gr
 > - **P3 done with changes** — schema shipped as **LocalBusiness / Person** (PR #6; the Physician/MedicalBusiness types prescribed below were the wrong types for an audiologist practice). FAQPage shipped on the homepage only; see the expired-premise note at the FAQ component before extending it.
 > - **P4 partial** — NAP footer confirmed site-wide; internal linking deferred until the new pages exist.
 > - **P5 done** — Vercel Analytics + Speed Insights enabled (first-party, ungated); consent-gated GA4 + Meta Pixel shipped (6143459) with Lead events on contact-form submit and booking confirmation.
+> - **[23 Dec 2026] P5 tracking replaced** — the hard-coded GA4 tag (`GT-5R6WR2MW`) and Meta Pixel (`1009235725401933`) were removed along with their Lead events on contact-form submit and booking confirmation. Tracking now goes through Google Tag Manager container `GTM-WMPV86BH` (still consent-gated; `NEXT_PUBLIC_GTM_ID`), and its owner adds the tags there. When this was written the published container held no tags, and the site pushes no data layer event for in-app page views or contact-form leads — only `clinikoBookingCompleted` for bookings.
 >
 > Also shipped since preparation: real privacy policy from Paul's supplied copy (PR #9)
 > and a homepage Google-reviews section (PR #10). The article FAQ-schema attempt

@@ -5,23 +5,25 @@ import Link from "next/link";
 import Script from "next/script";
 import { Cookie } from "lucide-react";
 import Button from "./Button";
-import GaPageView from "./GaPageView";
-import MetaPageView from "./MetaPageView";
 
 /**
- * Consent gate for third-party tracking (GA4 + Meta Pixel).
+ * Consent gate for third-party tracking (Google Tag Manager).
  *
  * - On first visit: shows a cookie banner. No third-party scripts load
  *   until the visitor accepts.
- * - On accept: writes `veritas-cookie-consent = "accepted"` to localStorage,
- *   mounts the GA4 + Meta Pixel scripts, and mounts GaPageView / MetaPageView
- *   so subsequent route changes are tracked. The scripts' inline init fires
- *   the initial page_view automatically; GaPageView/MetaPageView skip their
- *   first render to avoid double-counting it.
+ * - On accept: writes `veritas-cookie-consent = "accepted"` to localStorage
+ *   and mounts the Google Tag Manager snippet (via `next/script`). Which tags
+ *   that loads — GA4, Meta Pixel, anything else — is decided in the Tag
+ *   Manager container, not in this code.
  * - On decline: writes `veritas-cookie-consent = "declined"`. No scripts load,
  *   no events fire, no third-party requests are made.
- * - On return visits: reads localStorage and either mounts scripts (accepted)
- *   or does nothing (declined). The banner only reappears if storage is empty.
+ * - On return visits: reads localStorage and either mounts the snippet
+ *   (accepted) or does nothing (declined). The banner only reappears if
+ *   storage is empty.
+ *
+ * Only the <script> half of Google's install snippet is used, verbatim. Its
+ * <noscript> half is left out: a visitor with JavaScript off never sees the
+ * banner, so never consents, so nothing third-party may load for them anyway.
  *
  * Vercel Analytics / Speed Insights are intentionally NOT gated here — they
  * remain in the root layout because they are first-party and privacy-friendly.
@@ -31,8 +33,7 @@ type ConsentState = "loading" | "accepted" | "declined" | "unset";
 const CONSENT_KEY = "veritas-cookie-consent";
 
 export default function ConsentProvider() {
-  const gaId = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID;
-  const pixelId = process.env.NEXT_PUBLIC_META_PIXEL_ID;
+  const gtmId = process.env.NEXT_PUBLIC_GTM_ID;
   const [state, setState] = useState<ConsentState>("loading");
 
   useEffect(() => {
@@ -60,54 +61,14 @@ export default function ConsentProvider() {
 
   return (
     <>
-      {state === "accepted" && (
-        <>
-          {gaId && (
-            <>
-              <Script
-                src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`}
-                strategy="afterInteractive"
-              />
-              <Script id="gtag-init" strategy="afterInteractive">
-                {`
-                  window.dataLayer = window.dataLayer || [];
-                  function gtag(){dataLayer.push(arguments);}
-                  gtag('js', new Date());
-                  gtag('config', '${gaId}');
-                `}
-              </Script>
-              <GaPageView />
-            </>
-          )}
-          {pixelId && (
-            <>
-              <Script id="meta-pixel" strategy="afterInteractive">
-                {`
-                  !function(f,b,e,v,n,t,s)
-                  {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-                  n.callMethod.apply(n,arguments):n.queue.push(arguments)};
-                  if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
-                  n.queue=[];t=b.createElement(e);t.async=!0;
-                  t.src=v;s=b.getElementsByTagName(e)[0];
-                  s.parentNode.insertBefore(t,s)}(window,document,'script',
-                  'https://connect.facebook.net/en_US/fbevents.js');
-                  fbq('init', '${pixelId}');
-                  fbq('track', 'PageView');
-                `}
-              </Script>
-              <noscript>
-                <img
-                  height="1"
-                  width="1"
-                  style={{ display: "none" }}
-                  src={`https://www.facebook.com/tr?id=${pixelId}&ev=PageView&noscript=1`}
-                  alt=""
-                />
-              </noscript>
-              <MetaPageView />
-            </>
-          )}
-        </>
+      {state === "accepted" && gtmId && (
+        <Script id="gtm" strategy="afterInteractive">
+          {`(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','${gtmId}');`}
+        </Script>
       )}
 
       {state === "unset" && (

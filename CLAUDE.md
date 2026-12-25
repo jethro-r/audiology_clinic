@@ -16,7 +16,7 @@ Veritas Hearing marketing website for an independent audiology clinic in Hamilto
 - Navigation progress bar for client-side transitions
 - Hearing aids page with lightbox (yet-another-react-lightbox)
 - Image optimization pipeline (WebP preferred, images in `public/frontend/`)
-- Consent-gated third-party tracking (GA4 + Meta Pixel) via `ConsentProvider`
+- Consent-gated third-party tracking (Google Tag Manager) via `ConsentProvider`
 - Seasonal Christmas theme on the homepage (1 Nov – 25 Dec every year; decoration only)
 
 ## Environments
@@ -94,15 +94,16 @@ All site images live in `public/frontend/`. WebP format preferred. Brand logos a
 
 ### Tracking & Consent — `src/components/ConsentProvider.tsx`
 
-GA4 (Google Analytics 4) and Meta Pixel are gated behind visitor consent. Nothing third-party loads until the visitor accepts.
+Google Tag Manager is gated behind visitor consent. Nothing third-party loads until the visitor accepts. The site runs no tags of its own: GA4, Meta Pixel and anything else live in the Tag Manager container, so tags are added or changed there, not in code.
 
 - `ConsentProvider` is a client component mounted in `src/app/(site)/layout.tsx`. It reads `veritas-cookie-consent` from `localStorage` on mount and renders the cookie banner when no choice has been recorded.
-- **Accept** → writes `"accepted"`, mounts the GA4 + Meta Pixel `<Script>` tags (via `next/script`) and `GaPageView` / `MetaPageView`. The scripts' inline init fires the initial page view automatically.
+- **Accept** → writes `"accepted"` and mounts Google's Tag Manager snippet (via `next/script`). Only its `<script>` half: the `<noscript>` one is pointless behind a JavaScript consent gate.
 - **Decline** → writes `"declined"`. No third-party scripts load, no events fire, no requests are made to Google or Meta.
 - The provider lives in the `(site)` layout, so `/admin` pages are never tracked.
-- `GaPageView` and `MetaPageView` (also client components) skip their first render to avoid double-counting the initial page view fired by the inline init.
+- The container's Page View trigger fires only when Tag Manager first loads, not on client-side navigation. Nothing in the site reports route changes yet; a tag that must fire on every page change needs a trigger on a data layer event, plus the site pushing it. The booking page does push `clinikoBookingCompleted` once Cliniko confirms a booking.
 - Vercel Analytics + Speed Insights remain in the root layout **ungated** — they are first-party and privacy-friendly.
-- Env vars: `NEXT_PUBLIC_GA_MEASUREMENT_ID` (GA4), `NEXT_PUBLIC_META_PIXEL_ID` (Meta Pixel). If unset, the corresponding scripts and trackers are skipped.
+- Env var: `NEXT_PUBLIC_GTM_ID` (the container ID). If unset, the snippet is skipped.
+- The Content-Security-Policy in `next.config.ts` already lists the domains the usual Google and Meta tags load from. A tag loading from any other domain is blocked by the browser until it is added there.
 
 ### Seasonal Theming — `src/lib/christmas.ts`
 
